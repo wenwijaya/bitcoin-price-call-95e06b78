@@ -9,11 +9,21 @@ import { join } from "node:path";
 const ENTRY =
   "BTC $51,400 at 21:00 WIB, 5 Dec 2026. After a -12% flush to $50,732, sellers still control the tape and bounces cap under $54k; price retests the low and settles just above $51k. A reclaim of $55k voids the call.";
 
+// The sealed gate accepts UTF-8 text of 1 to 280 characters, so the program
+// checks its own entry against that gate before writing it.
+const MAX_ENTRY_CHARS = 280;
+
+function entryIsValid(text: string): boolean {
+  return text.trim().length > 0 && text.length <= MAX_ENTRY_CHARS;
+}
+
 function writeEntry(outDir: string): void {
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
-  writeFileSync(outPath, ENTRY, "utf8");
+  const text = entryIsValid(ENTRY) ? ENTRY : ENTRY.slice(0, MAX_ENTRY_CHARS);
+  writeFileSync(outPath, text, "utf8");
   chmodSync(outPath, 0o644);
+  console.error(`wrote ${text.length} chars to ${outPath}`);
 }
 
 function main(): void {
